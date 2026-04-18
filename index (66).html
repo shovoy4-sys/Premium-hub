@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MovieFlex - Watch & Earn | Multi-Zone Ads</title>
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Adsgram SDK -->
+    <script src="https://sad.adsgram.ai/js/sad.min.js" async></script>
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Hind Siliguri', 'Poppins', sans-serif; background: #ffffff; color: #333333; line-height: 1.5; }
+
+        /* Robot Verification Modal */
+        .robot-verification {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+        .robot-verification.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+        .robot-box {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 35px 25px;
+            border-radius: 40px;
+            text-align: center;
+            max-width: 380px;
+            width: 90%;
+            box-shadow: 0 0 50px rgba(0,0,0,0.6);
+            border: 2px solid #ff0000;
+            animation: borderPulse 2s infinite;
+        }
+        @keyframes borderPulse {
+            0% { border-color: #ff0000; box-shadow: 0 0 20px #ff0000; }
+            50% { border-color: #0000ff; box-shadow: 0 0 20px #0000ff; }
+            100% { border-color: #ff0000; box-shadow: 0 0 20px #ff0000; }
+        }
+        .robot-icon { font-size: 70px; color: #ff0000; margin-bottom: 15px; background: rgba(255,0,0,0.2); width: 100px; height: 100px; line-height: 100px; border-radius: 50%; margin: 0 auto 15px; }
+        .robot-box h2 { color: white; margin-bottom: 12px; font-size: 26px; font-weight: 700; }
+        .robot-box p { color: #ccc; margin-bottom: 25px; font-size: 14px; line-height: 1.5; }
+        .verify-buttons-group { display: flex; flex-direction: column; gap: 15px; margin-top: 10px; }
+        .verify-btn {
+            background: linear-gradient(135deg, #ff0000, #cc0000);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 60px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .verify-btn i { font-size: 20px; }
+        .verify-btn.hd-btn { background: linear-gradient(135deg, #0000ff, #0088ff); border: 1px solid rgba(255,255,255,0.3); }
+        .verify-btn:hover { transform: scale(1.02); box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
+        .verify-btn:disabled { opacity: 0.7; transform: scale(1); cursor: not-allowed; }
+        .video-note { margin-top: 20px; font-size: 12px; color: #ffaa00; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+        .loading-overlay.show { display: flex; }
+        .loading-spinner { width: 60px; height: 60px; border: 5px solid #f0f0f0; border-top: 5px solid #ff0000; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .loading-text { font-size: 18px; color: #ff0000; font-weight: 500; }
+
+        /* Top running bar */
+        .top-bar { background: #ff0000; color: #ffffff; padding: 12px 0; overflow: hidden; position: relative; white-space: nowrap; }
+        .top-bar-content { display: inline-block; animation: scrollLeft 20s linear infinite; padding-left: 100%; font-size: 16px; font-weight: 500; }
+        @keyframes scrollLeft { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
+        /* Header */
+        .header { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); padding: 15px 20px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .header-content { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; }
+        .logo { display: flex; align-items: center; gap: 15px; }
+        .logo img { height: 45px; width: 45px; border-radius: 50%; object-fit: cover; border: 2px solid #ff0000; transition: all 0.3s ease; }
+        .logo span { font-size: 28px; font-weight: 800; background: linear-gradient(135deg, #ff0000, #0000ff, #ffff00); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* Categories */
+        .categories { max-width: 1400px; margin: 20px auto; padding: 0 20px; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; }
+        .categories::-webkit-scrollbar { display: none; }
+        .category-wrapper { display: inline-flex; gap: 12px; }
+        .category-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; background: #f0f0f0; border-radius: 50px; font-size: 15px; font-weight: 500; color: #333; cursor: pointer; transition: all 0.3s ease; border: 2px solid transparent; }
+        .category-btn:hover { transform: translateY(-2px); }
+        .category-btn.active { background: linear-gradient(135deg, #ff0000, #0000ff, #ffff00); color: white; }
+
+        /* Trending Banner */
+        .trending-banner { max-width: 1400px; margin: 20px auto; padding: 0 20px; }
+        .trending-card { position: relative; border-radius: 20px; overflow: hidden; aspect-ratio: 16/9; cursor: pointer; border: 4px solid transparent; animation: threeColorBorder 3s infinite; }
+        @keyframes threeColorBorder { 0% { border-color: #ff0000; box-shadow: 0 0 15px #ff0000; } 33% { border-color: #0000ff; box-shadow: 0 0 15px #0000ff; } 66% { border-color: #ffff00; box-shadow: 0 0 15px #ffff00; } 100% { border-color: #ff0000; box-shadow: 0 0 15px #ff0000; } }
+        .trending-image { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .trending-card:hover .trending-image { transform: scale(1.05); }
+        .trending-title-container { max-width: 1400px; margin: 10px auto 30px; padding: 0 20px; display: flex; align-items: center; gap: 15px; }
+        .trending-title { font-size: 32px; font-weight: 800; color: #333; }
+        .trending-badge { background: linear-gradient(135deg, #ff0000, #0000ff, #ffff00); color: white; padding: 5px 15px; border-radius: 50px; font-size: 14px; }
+
+        /* Movie Grid */
+        .movie-section { max-width: 1400px; margin: 30px auto; padding: 0 20px; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .section-header h2 { font-size: 24px; font-weight: 700; color: #333; }
+        .movie-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        @media (min-width: 640px) { .movie-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (min-width: 1024px) { .movie-grid { grid-template-columns: repeat(5, 1fr); } }
+
+        /* Movie Card */
+        .movie-card { position: relative; border-radius: 15px; overflow: hidden; background: white; border: 2px solid #eee; transition: transform 0.3s; }
+        .movie-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .movie-thumbnail { position: relative; aspect-ratio: 16/9; overflow: hidden; }
+        .movie-thumbnail img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .movie-card:hover .movie-thumbnail img { transform: scale(1.05); }
+        .movie-quality { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.7); color: white; padding: 4px 8px; border-radius: 5px; font-size: 11px; z-index: 2; }
+        .movie-info { padding: 12px; background: white; position: relative; }
+        .movie-title { font-weight: 600; font-size: 15px; margin-bottom: 8px; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .movie-meta { display: flex; justify-content: space-between; align-items: center; color: #666; font-size: 12px; margin-bottom: 12px; }
+        .watch-btn { width: 100%; background: linear-gradient(135deg, #ff0000, #cc0000); color: white; border: none; padding: 10px; border-radius: 30px; font-weight: 700; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.3s; border: 1px solid rgba(255,255,255,0.3); }
+        .watch-btn i { font-size: 14px; }
+        .watch-btn:hover { background: linear-gradient(135deg, #cc0000, #aa0000); transform: scale(1.02); }
+        .watch-btn.locked { background: linear-gradient(135deg, #888, #666); cursor: pointer; opacity: 0.8; }
+        .watch-btn.locked:hover { transform: scale(1.02); background: linear-gradient(135deg, #777, #555);}
+        .watch-btn.unlocked { background: linear-gradient(135deg, #00aa55, #008844); animation: pulseGreen 0.5s ease; }
+        @keyframes pulseGreen { 0% { transform: scale(1); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
+        .like-btn { position: absolute; bottom: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s; border: 2px solid #ff0000; color: #ff0000; z-index: 3; }
+        .like-btn.active { background: #ff0000; color: white; }
+        .lock-info { font-size: 11px; color: #ff6600; text-align: center; margin-top: 6px; }
+
+        /* Player Section */
+        .player-section { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 1000; overflow-y: auto; display: none; }
+        .player-section.active { display: block; }
+        .player-header { background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); padding: 15px 20px; display: flex; align-items: center; gap: 15px; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .back-btn { width: 45px; height: 45px; border-radius: 50%; background: #f0f0f0; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.3s; }
+        .back-btn:hover { background: #ddd; }
+        .clear-container { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 400px; background: #f8f9fa; padding: 30px 20px; }
+        .clear-content { text-align: center; max-width: 700px; width: 100%; }
+        .clear-image { width: 100%; max-width: 400px; border-radius: 20px; margin: 0 auto 25px; display: block; box-shadow: 0 10px 30px rgba(0,0,0,0.2); border: 4px solid white; }
+        .watch-now-btn { background: linear-gradient(135deg, #ff0000, #0000ff, #ffff00); color: white; border: none; padding: 16px 50px; border-radius: 60px; font-size: 24px; font-weight: 800; cursor: pointer; box-shadow: 0 10px 30px rgba(255,0,0,0.4); transition: all 0.3s; display: inline-flex; align-items: center; gap: 12px; }
+        .watch-now-btn:hover { transform: scale(1.05); }
+        .action-buttons { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-top: 25px; }
+        .premium-btn { padding: 12px 35px; border-radius: 50px; font-size: 16px; font-weight: 600; text-decoration: none; color: white; display: inline-flex; align-items: center; gap: 8px; transition: 0.3s; cursor: pointer; border: none; }
+        .premium-btn.download { background: linear-gradient(135deg, #ff0000, #0000ff); }
+        .premium-btn.live { background: linear-gradient(135deg, #0000ff, #ffff00); }
+        .premium-btn:hover { transform: scale(1.05); }
+        .telegram-btn { position: fixed; bottom: 30px; right: 30px; z-index: 99; background: linear-gradient(135deg, #0088cc, #00aaff); color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; cursor: pointer; box-shadow: 0 5px 20px rgba(0,136,204,0.4); }
+        .main-content { visibility: hidden; opacity: 0; transition: visibility 0s, opacity 0.5s ease; }
+        .main-content.visible { visibility: visible; opacity: 1; }
+        .telegram-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; z-index: 3000; opacity: 0; visibility: hidden; transition: 0.3s; }
+        .telegram-modal.show { opacity: 1; visibility: visible; }
+        .telegram-modal-content { background: white; border-radius: 30px; padding: 30px; text-align: center; max-width: 350px; }
+        .telegram-join-btn { background: #0088cc; color: white; padding: 12px 30px; border: none; border-radius: 50px; margin-top: 15px; cursor: pointer; font-size: 16px; }
+        .telegram-close { margin-top: 15px; cursor: pointer; color: #666; }
+    </style>
+</head>
+<body>
+    <!-- Robot Verification Modal with separate zone IDs per button -->
+    <div class="robot-verification" id="robotVerification">
+        <div class="robot-box">
+            <div class="robot-icon"><i class="fas fa-video"></i></div>
+            <h2>📺 Premium ভিডিও দেখুন</h2>
+            <p>সকল প্রিমিয়াম ভিডিও আনলক করতে নিচের যেকোনো বাটনে ক্লিক করুন।<br>প্রতিটি বাটনের জন্য <strong style="color:#ffaa00;"></strong> !</p>
+            <div class="verify-buttons-group">
+                <button class="verify-btn" id="playVideoBtn">
+                    <i class="fas fa-play-circle"></i> প্লে ভিডিও 
+                </button>
+                <button class="verify-btn hd-btn" id="playHdVideoBtn">
+                    <i class="fas fa-film"></i> প্লে এইচডি ভিডিও 
+                </button>
+            </div>
+            <div class="video-note">
+                <i class="fas fa-shield-alt"></i> <span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">এড দেখানো হচ্ছে...</div>
+        <div class="loading-text" style="font-size: 14px; margin-top: 10px;">অনুগ্রহ করে অপেক্ষা করুন</div>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        <div class="top-bar"><div class="top-bar-content"><i class="fas fa-film"></i> ওয়াচ করুন আর ডাউনলোড করুন ফ্রিতে। প্রতিটি ভিডিও আনলক করতে ২টি এড দেখুন। <i class="fas fa-clock"></i> ২টি এড <i class="fas fa-unlock-alt"></i></div></div>
+
+        <div class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <img src="https://i.ibb.co.com/M5sn0X7J/1775956953020.jpg" alt="Logo">
+                    <span>Video Hub</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="categories">
+            <div class="category-wrapper">
+                <div class="category-btn active" data-category="all" onclick="filterMovies('all')"><i class="fas fa-globe"></i> সবগুলো</div>
+                <div class="category-btn" data-category="trending" onclick="filterMovies('trending')"><i class="fas fa-fire"></i> ট্রেন্ডিং</div>
+                <div class="category-btn" data-category="russian" onclick="filterMovies('russian')"><i class="fas fa-flag"></i> রাশিয়ান</div>
+                <div class="category-btn" data-category="kids" onclick="filterMovies('kids')"><i class="fas fa-child"></i> বাচ্চাদের</div>
+                <div class="category-btn" data-category="deshi" onclick="filterMovies('deshi')"><i class="fas fa-home"></i> দেশী</div>
+                <div class="category-btn" data-category="celebrity" onclick="filterMovies('celebrity')"><i class="fas fa-star"></i> সেলিব্রিটি</div>
+                <div class="category-btn" data-category="favorites" onclick="showFavorites()"><i class="fas fa-heart" style="color:#ff0000;"></i> পছন্দের</div>
+            </div>
+        </div>
+
+        <div class="trending-banner">
+            <div class="trending-card" id="trendingCard">
+                <img src="https://i.ibb.co.com/M5sn0X7J/1775956953020.jpg" class="trending-image" id="trendingImage" alt="Trending Banner">
+            </div>
+        </div>
+        <div class="trending-title-container">
+            <span class="trending-badge"><i class="fas fa-fire"></i> ট্রেন্ডিং</span>
+            <h1 class="trending-title">ট্রেন্ডিং ভিডিও - সবার সেরা</h1>
+        </div>
+
+        <div class="movie-section">
+            <div class="section-header"><h2 id="sectionTitle"><i class="fas fa-fire"></i> জনপ্রিয় ভিডিও</h2></div>
+            <div class="movie-grid" id="movieGrid"></div>
+        </div>
+
+        <div class="telegram-btn" onclick="showTelegramModal()"><i class="fab fa-telegram-plane"></i></div>
+        
+        <div class="telegram-modal" id="telegramModal">
+            <div class="telegram-modal-content">
+                <i class="fab fa-telegram-plane" style="font-size:50px; color:#0088cc;"></i>
+                <h3>টেলিগ্রাম জয়েন করুন</h3>
+                <button class="telegram-join-btn" onclick="window.open('https://t.me/o0Uq6h5R0p80ZGE1bot?startapp','_blank');closeTelegramModal()">জয়েন করুন</button>
+                <div class="telegram-close" onclick="closeTelegramModal()">পরে দেখব</div>
+            </div>
+        </div>
+
+        <div class="player-section" id="playerSection">
+            <div class="player-header">
+                <div class="back-btn" onclick="closePlayer()"><i class="fas fa-arrow-left"></i></div>
+                <h3 id="playerMovieTitle">ভিডিও</h3>
+            </div>
+            <div class="clear-container" id="clearContainer"></div>
+            <div class="movie-actions" style="padding: 20px; text-align: center;">
+                <h2 id="playerTitle"></h2>
+                <p id="playerDesc"></p>
+                <div class="action-buttons">
+                    <a href="#" class="premium-btn download" id="downloadBtn"><i class="fas fa-download"></i> ডাউনলোড</a>
+                    <a href="#" class="premium-btn live" id="watchLiveBtn" target="_blank"><i class="fas fa-video"></i> লাইভ দেখুন</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== ALL CONFIGURATIONS IN ONE PLACE ====================
+        const AD_ZONES = {
+            // Verification modal buttons (separate zones)
+            normalVerifyZone: "int-25418",    // Zone for "প্লে ভিডিও" button
+            hdVerifyZone: "int-25418",        // Zone for "প্লে এইচডি ভিডিও" button
+            // Main unlocking system zone (used when user clicks on any locked video)
+            mainUnlockZone: "int-25418"       // Separate zone for the actual video unlock flow
+        };
+        
+        // Monetag / external ad links
+        const MONETAG_LINKS = [
+            "https://t.me/o0Uq6h5R0p80ZGE1bot?startapp", 
+            "https://t.me/f785OSC7KPk4MGJl4abot?startapp"
+        ];
+        
+        // Video content links
+        const VIDEO_LINKS = [
+            "https://t.me/o0Uq6h5R0p80ZGE1bot?startapp", 
+            "https://t.me/f785OSC7KPk4MGJl4abot?startapp", 
+            "https://t.me/o0Uq6h5R0p80ZGE1bot?startapp"
+        ];
+        
+        // Trending Movie
+        const TRENDING_MOVIE = { 
+            id: "trending", 
+            title: "ফুল ভিডিও দেখুন", 
+            year: "2026", 
+            rating: "8.9", 
+            quality: "4K", 
+            category: "trending", 
+            thumbnail: "https://i.ibb.co.com/M5sn0X7J/1775956953020.jpg", 
+            videoUrl: VIDEO_LINKS[0], 
+            downloadUrl: VIDEO_LINKS[1], 
+            liveUrl: VIDEO_LINKS[2], 
+            description: "অস্থির ছিল ভিডিওটি, মারাত্মক ভিডিও" 
+        };
+        
+        const MOVIES = [
+            { id: 1, title: "ট্রেন্ডিং ভিডিও ১", year: "2026", rating: "8.7", quality: "4K", category: "trending", thumbnail: "https://i.ibb.co.com/M5sn0X7J/1775956953020.jpg", videoUrl: VIDEO_LINKS[0], downloadUrl: VIDEO_LINKS[1], liveUrl: VIDEO_LINKS[2], description: "সেরা ট্রেন্ডিং কন্টেন্ট" },
+            { id: 2, title: "রাশিয়ান ভিডিও", year: "2025", rating: "8.5", quality: "HD", category: "russian", thumbnail: "https://i.ibb.co.com/Ng7dVv2v/IMG-20260311-190406-589.jpg", videoUrl: VIDEO_LINKS[1], downloadUrl: VIDEO_LINKS[2], liveUrl: VIDEO_LINKS[0], description: "রাশিয়ান ডাবbed ভিডিও" },
+            { id: 3, title: "বাচ্চাদের গল্প", year: "2026", rating: "8.8", quality: "4K", category: "kids", thumbnail: "https://i.ibb.co.com/Xxcq8kxx/1774974824128.jpg", videoUrl: VIDEO_LINKS[2], downloadUrl: VIDEO_LINKS[0], liveUrl: VIDEO_LINKS[1], description: "মজার শিক্ষামূলক ভিডিও" },
+            { id: 4, title: "দেশী ধামাকা", year: "2025", rating: "8.6", quality: "4K", category: "deshi", thumbnail: "https://i.ibb.co.com/r27SwsWs/c1e60281f5d41e21cb9d573925753ee2.webp", videoUrl: VIDEO_LINKS[0], downloadUrl: VIDEO_LINKS[1], liveUrl: VIDEO_LINKS[2], description: "বাংলাদেশি ভিডিও" },
+            { id: 5, title: "সেলিব্রিটি স্পেশাল", year: "2025", rating: "8.9", quality: "4K", category: "celebrity", thumbnail: "https://i.ibb.co.com/TqMDrv1t/FB-IMG-1763524521416.jpg", videoUrl: VIDEO_LINKS[1], downloadUrl: VIDEO_LINKS[2], liveUrl: VIDEO_LINKS[0], description: "তারকাদের ভিডিও" },
+            { id: 6, title: "এক্সক্লুসিভ ক্লিপ", year: "2026", rating: "8.4", quality: "HD", category: "trending", thumbnail: "https://i.ibb.co.com/N2BXSPZh/FB-IMG-1763523970379.jpg", videoUrl: VIDEO_LINKS[2], downloadUrl: VIDEO_LINKS[0], liveUrl: VIDEO_LINKS[1], description: "ভাইরাল ক্লিপ" }
+        ];
+        
+        // ========== STATE MANAGEMENT ==========
+        let unlockStatus = new Map();
+        MOVIES.forEach(m => unlockStatus.set(m.id, { ad1Done: false, ad2Done: false }));
+        unlockStatus.set("trending", { ad1Done: false, ad2Done: false });
+        
+        let currentPendingMovie = null;
+        let monetagWindow = null;
+        let monetagCloseTimer = null;
+        let verificationCompleted = false;
+        let currentCategory = 'all';
+        
+        function isMovieUnlocked(movieId) {
+            let status = unlockStatus.get(movieId);
+            return status && status.ad1Done && status.ad2Done;
+        }
+        
+        // Generic Adsgram caller with specific zone ID
+        function showAdsgramWithZone(zoneId) {
+            return new Promise((resolve, reject) => {
+                if (typeof Adsgram !== 'undefined' && Adsgram.init) {
+                    Adsgram.init({ blockId: zoneId }).show()
+                        .then(() => resolve(true))
+                        .catch(err => { console.log(`Adsgram error for zone ${zoneId}:`, err); reject(err); });
+                } else {
+                    console.warn("Adsgram SDK not ready");
+                    reject(new Error("SDK missing"));
+                }
+            });
+        }
+        
+        // Main unlock sequence for videos (uses MAIN_UNLOCK_ZONE + Monetag)
+        async function executeVideoUnlockSequence(movie) {
+            if (!movie) return false;
+            const movieId = movie.id;
+            let status = unlockStatus.get(movieId);
+            
+            // FIRST AD: using mainUnlockZone (int-33333) - separate from verification buttons
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            loadingOverlay.classList.add('show');
+            try {
+                await showAdsgramWithZone(AD_ZONES.mainUnlockZone);
+                if (status) { status.ad1Done = true; unlockStatus.set(movieId, status); }
+            } catch (err) {
+                console.log("First ad failed, still marking as done");
+                if (status) { status.ad1Done = true; unlockStatus.set(movieId, status); }
+            } finally {
+                loadingOverlay.classList.remove('show');
+            }
+            
+            // SECOND AD: Monetag popup
+            const link = MONETAG_LINKS[Math.floor(Math.random() * MONETAG_LINKS.length)];
+            monetagWindow = window.open(link, '_blank');
+            if (monetagCloseTimer) clearTimeout(monetagCloseTimer);
+            monetagCloseTimer = setTimeout(() => {
+                if (monetagWindow && !monetagWindow.closed) monetagWindow.close();
+                if (currentPendingMovie && currentPendingMovie.id === movieId) {
+                    let st = unlockStatus.get(movieId);
+                    if (st) { st.ad2Done = true; unlockStatus.set(movieId, st); }
+                    refreshAllMoviesUI();
+                    openPlayerDirect(movie);
+                } else {
+                    let st = unlockStatus.get(movieId);
+                    if (st) { st.ad2Done = true; unlockStatus.set(movieId, st); }
+                    refreshAllMoviesUI();
+                }
+                monetagWindow = null;
+            }, 1000);
+            return true;
+        }
+        
+        function initiateUnlock(movieId) {
+            if (!verificationCompleted) {
+                alert("দয়া করে প্রথমে রোবট ভেরিফিকেশন সম্পন্ন করুন!");
+                return;
+            }
+            if (isMovieUnlocked(movieId)) {
+                let movie = MOVIES.find(m => m.id === movieId);
+                if (!movie && movieId === "trending") movie = TRENDING_MOVIE;
+                if (movie) openPlayerDirect(movie);
+                return;
+            }
+            currentPendingMovie = MOVIES.find(m => m.id === movieId);
+            if (!currentPendingMovie && movieId === "trending") currentPendingMovie = TRENDING_MOVIE;
+            if (!currentPendingMovie) return;
+            
+            executeVideoUnlockSequence(currentPendingMovie);
+        }
+        
+        // Verification flow for modal buttons (each uses its own zone)
+        async function runVerificationWithZone(zoneId, buttonElement) {
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            loadingOverlay.classList.add('show');
+            try {
+                await showAdsgramWithZone(zoneId);
+                return true;
+            } catch (err) {
+                console.log("Verification ad failed but proceeding", err);
+                return true;
+            } finally {
+                loadingOverlay.classList.remove('show');
+            }
+        }
+        
+        function displayMovies(movies) {
+            const grid = document.getElementById('movieGrid');
+            let html = '';
+            movies.forEach(movie => {
+                const unlocked = isMovieUnlocked(movie.id);
+                const isFav = getFavorites().includes(movie.id);
+                html += `
+                    <div class="movie-card">
+                        <div class="movie-thumbnail">
+                            <img src="${movie.thumbnail}" alt="${movie.title}">
+                            <span class="movie-quality">${movie.quality}</span>
+                        </div>
+                        <div class="movie-info">
+                            <div class="movie-title">${movie.title}</div>
+                            <div class="movie-meta"><span>${movie.year}</span><span><i class="fas fa-star"></i> ${movie.rating}</span></div>
+                            <button class="watch-btn ${unlocked ? 'unlocked' : 'locked'}" onclick="event.stopPropagation(); initiateUnlock(${movie.id})">
+                                <i class="fas ${unlocked ? 'fa-play-circle' : 'fa-lock'}"></i> ${unlocked ? 'ভিডিও দেখুন' : 'আনলক করতে ২টি এড দেখুন'}
+                            </button>
+                            ${!unlocked ? '<div class="lock-info"><i class="fas fa-info-circle"></i> ২টি এড দেখে আনলক করুন</div>' : ''}
+                        </div>
+                        <div class="like-btn ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleFavorite(${movie.id})">
+                            <i class="${isFav ? 'fas' : 'far'} fa-heart"></i>
+                        </div>
+                    </div>
+                `;
+            });
+            grid.innerHTML = html;
+        }
+        
+        function refreshAllMoviesUI() {
+            if (currentCategory === 'favorites') showFavorites();
+            else loadMovies(currentCategory);
+            updateTrendingButton();
+        }
+        
+        function updateTrendingButton() {
+            const trendingCard = document.getElementById('trendingCard');
+            const unlocked = isMovieUnlocked('trending');
+            trendingCard.style.cursor = 'pointer';
+            trendingCard.onclick = () => {
+                if (!verificationCompleted) { alert("দয়া করে প্রথমে রোবট ভেরিফিকেশন সম্পন্ন করুন!"); return; }
+                if (unlocked) openPlayerDirect(TRENDING_MOVIE);
+                else {
+                    currentPendingMovie = TRENDING_MOVIE;
+                    executeVideoUnlockSequence(TRENDING_MOVIE);
+                }
+            };
+        }
+        
+        function openPlayerDirect(movie) {
+            const playerSection = document.getElementById('playerSection');
+            const clearContainer = document.getElementById('clearContainer');
+            const playerTitle = document.getElementById('playerTitle');
+            const playerDesc = document.getElementById('playerDesc');
+            const playerMovieTitle = document.getElementById('playerMovieTitle');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const watchLiveBtn = document.getElementById('watchLiveBtn');
+            
+            playerTitle.textContent = movie.title;
+            playerDesc.textContent = movie.description;
+            playerMovieTitle.textContent = movie.title;
+            
+            clearContainer.innerHTML = `
+                <div class="clear-content">
+                    <img src="${movie.thumbnail}" alt="${movie.title}" class="clear-image">
+                    <button class="watch-now-btn" onclick="window.open('${movie.liveUrl}', '_blank')">
+                        <i class="fas fa-play"></i> এখনই দেখুন
+                    </button>
+                    <p style="margin-top:20px; color:#666;">※ ভিডিও দেখতে উপরের বাটনে ক্লিক করুন</p>
+                </div>
+            `;
+            downloadBtn.onclick = (e) => { e.preventDefault(); window.open(movie.downloadUrl, '_blank'); };
+            watchLiveBtn.href = movie.liveUrl;
+            playerSection.classList.add('active');
+        }
+        
+        function closePlayer() { document.getElementById('playerSection').classList.remove('active'); }
+        
+        function getFavorites() { let f = localStorage.getItem('movieFavorites'); return f ? JSON.parse(f) : []; }
+        function saveFavorites(favs) { localStorage.setItem('movieFavorites', JSON.stringify(favs)); }
+        function toggleFavorite(movieId) {
+            let favs = getFavorites();
+            let idx = favs.indexOf(movieId);
+            if (idx === -1) favs.push(movieId);
+            else favs.splice(idx,1);
+            saveFavorites(favs);
+            if (currentCategory === 'favorites') showFavorites();
+            else loadMovies(currentCategory);
+        }
+        function showFavorites() {
+            currentCategory = 'favorites';
+            document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector('[data-category="favorites"]')?.classList.add('active');
+            let favMovies = MOVIES.filter(m => getFavorites().includes(m.id));
+            document.getElementById('sectionTitle').innerHTML = '<i class="fas fa-heart"></i> আমার পছন্দের তালিকা';
+            displayMovies(favMovies);
+        }
+        function loadMovies(category = 'all') {
+            currentCategory = category;
+            let filtered = category === 'all' ? MOVIES : MOVIES.filter(m => m.category === category);
+            document.getElementById('sectionTitle').innerHTML = `<i class="fas fa-film"></i> ${category === 'all' ? 'জনপ্রিয় ভিডিও' : category} ভিডিও`;
+            displayMovies(filtered);
+        }
+        function filterMovies(cat) { 
+            if (!verificationCompleted) { alert("দয়া করে প্রথমে রোবট ভেরিফিকেশন সম্পন্ন করুন!"); return; }
+            currentCategory = cat; loadMovies(cat); 
+        }
+        function showTelegramModal() { document.getElementById('telegramModal').classList.add('show'); }
+        function closeTelegramModal() { document.getElementById('telegramModal').classList.remove('show'); }
+        
+        // Initialization with two distinct zone IDs f or buttons
+        async function initializeSite() {
+            const playVideoBtn = document.getElementById('playVideoBtn');
+            const playHdVideoBtn = document.getElementById('playHdVideoBtn');
+            const robotModal = document.getElementById('robotVerification');
+            
+            const handleVerificationClick = async (zoneId, btn) => {
+                btn.disabled = true;
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> লোডিং...';
+                const success = await runVerificationWithZone(zoneId, btn);
+                if (success) {
+                    verificationCompleted = true;
+                    robotModal.classList.add('hide');
+                    const mainContent = document.getElementById('mainContent');
+                    mainContent.classList.add('visible');
+                    loadMovies('all');
+                    updateTrendingButton();
+                } else {
+                    btn.disabled = false;
+                    btn.innerHTML = originalHtml;
+                    alert("এড দেখাতে ব্যর্থ, আবার চেষ্টা করুন।");
+                }
+            };
+            
+            playVideoBtn.addEventListener('click', () => handleVerificationClick(AD_ZONES.normalVerifyZone, playVideoBtn));
+            playHdVideoBtn.addEventListener('click', () => handleVerificationClick(AD_ZONES.hdVerifyZone, playHdVideoBtn));
+        }
+        
+        window.onload = initializeSite;
+        window.initiateUnlock = initiateUnlock;
+        window.filterMovies = filterMovies;
+        window.showFavorites = showFavorites;
+        window.toggleFavorite = toggleFavorite;
+        window.closePlayer = closePlayer;
+        window.showTelegramModal = showTelegramModal;
+        window.closeTelegramModal = closeTelegramModal;
+        window.openPlayerDirect = openPlayerDirect;
+    </script>
+</body>
+</html>
